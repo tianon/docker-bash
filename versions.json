@@ -148,7 +148,7 @@
   },
   "devel": {
     "alpine": {
-      "version": "3.24"
+      "version": "3.25"
     },
     "commit": {
       "description": "restricted shells deny `hash -p' and assigning to BASH_CMDS; fix bug that stripped double quotes embedded in some double-quoted word expansions too early; don't try to restore redirections before exiting a subshell unless there's an exit trap; fix bug that discarded too many unwind-protect frames if an error was encountered in a nested trap while `errexit' is set",
