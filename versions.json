@@ -136,7 +136,7 @@
   },
   "5.3": {
     "alpine": {
-      "version": "3.24"
+      "version": "3.25"
     },
     "baseline": {
       "version": "5.3"
