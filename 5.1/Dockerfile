@@ -4,7 +4,7 @@
 # PLEASE DO NOT EDIT IT DIRECTLY.
 #
 
-FROM alpine:3.22
+FROM alpine:3.25
 
 # https://ftp.gnu.org/gnu/bash/?C=M;O=D
 ENV _BASH_VERSION 5.1.16
@@ -86,6 +86,9 @@ RUN set -eux; \
 	\
 	cd /usr/local/src/bash; \
 	gnuArch="$(dpkg-architecture --query DEB_BUILD_GNU_TYPE)"; \
+# GCC 15+ defaults to C23, which breaks pre-5.3 Bash (K&R-style "()" declarations, implicit int, etc.), including the build-host tools ("mkbuiltins", "bashversion", etc.) and "configure" probes
+# using "CC" instead of "CFLAGS" ensures this applies to everything (since the build-host tools use "CFLAGS_FOR_BUILD" instead of "CFLAGS")
+	export CC='gcc -std=gnu89'; \
 	./configure \
 		--build="$gnuArch" \
 		--enable-readline \

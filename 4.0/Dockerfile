@@ -4,7 +4,7 @@
 # PLEASE DO NOT EDIT IT DIRECTLY.
 #
 
-FROM alpine:3.22
+FROM alpine:3.25
 
 # https://ftp.gnu.org/gnu/bash/?C=M;O=D
 ENV _BASH_VERSION 4.0.44
@@ -12,8 +12,6 @@ ENV _BASH_BASELINE 4.0
 # https://ftp.gnu.org/gnu/bash/bash-4.0-patches/?C=M;O=D
 ENV _BASH_LATEST_PATCH 44
 # prefixed with "_" since "$BASH..." have meaning in Bash parlance
-
-COPY alpine3.21.patch /usr/local/src/tianon-bash-patches/
 
 RUN set -eux; \
 	\
@@ -85,14 +83,6 @@ RUN set -eux; \
 		apk del --no-network .patch-deps; \
 	fi; \
 	\
-	for p in /usr/local/src/tianon-bash-patches/*; do \
-		patch \
-			--directory=/usr/local/src/bash \
-			--input="$p" \
-			--strip=1 \
-		; \
-	done; \
-	\
 	cd /usr/local/src/bash; \
 	gnuArch="$(dpkg-architecture --query DEB_BUILD_GNU_TYPE)"; \
 # update "config.guess" and "config.sub" to get more aggressively inclusive architecture support
@@ -100,8 +90,9 @@ RUN set -eux; \
 		wget -T2 -O "support/$f" "https://git.savannah.gnu.org/cgit/config.git/plain/$f?id=7d3d27baf8107b630586c962c057e22149653deb" || \
 			wget -O "support/$f" "https://github.com/tianon/mirror-gnu-config/raw/7d3d27baf8107b630586c962c057e22149653deb/$f"; \
 	done; \
-# https://github.com/tianon/docker-bash/pull/45
-	export CFLAGS='-Wno-error=implicit-int -Wno-error=implicit-function-declaration'; \
+# GCC 15+ defaults to C23, which breaks pre-5.3 Bash (K&R-style "()" declarations, implicit int, etc.), including the build-host tools ("mkbuiltins", "bashversion", etc.) and "configure" probes
+# using "CC" instead of "CFLAGS" ensures this applies to everything (since the build-host tools use "CFLAGS_FOR_BUILD" instead of "CFLAGS")
+	export CC='gcc -std=gnu89'; \
 	./configure \
 		--build="$gnuArch" \
 		--enable-readline \
