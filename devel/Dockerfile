@@ -8,9 +8,9 @@ FROM alpine:3.25
 
 # https://git.savannah.gnu.org/cgit/bash.git/log/?h=devel
 # https://github.com/tianon/mirror-bash/commits/devel
-ENV _BASH_COMMIT edeabcfb383d53ed90807ac2ce84d66f42721d31
-# restricted shells deny `hash -p' and assigning to BASH_CMDS; fix bug that stripped double quotes embedded in some double-quoted word expansions too early; don't try to restore redirections before exiting a subshell unless there's an exit trap; fix bug that discarded too many unwind-protect frames if an error was encountered in a nested trap while `errexit' is set
-ENV _BASH_VERSION devel-20261117
+ENV _BASH_COMMIT 1913352729df4c7f31e1644cfc9b9f2e22c820fc
+# don't force the exit status of a command run with bash -c that has a fatal error to 127; force arithmetic expansion to fail with an error if it encounters an array with a null subscript; change to warning message if a negative subscript to an array is out of range, since it wasn't an expansion error to begin with; fix for set -x being turned off during a PS4 expansion containing a nofork comsub; fix a readline redisplay error in horizontal scroll mode
+ENV _BASH_VERSION devel-20261204
 # prefixed with "_" since "$BASH..." have meaning in Bash parlance
 
 RUN set -eux; \
