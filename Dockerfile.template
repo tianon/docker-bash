@@ -118,9 +118,10 @@ RUN set -eux; \
 			wget -O "support/$f" "https://github.com/tianon/mirror-gnu-config/raw/7d3d27baf8107b630586c962c057e22149653deb/$f"; \
 	done; \
 {{ ) end -}}
-{{ if env.version | IN("3.0", "3.1", "3.2", "4.0", "4.1", "4.2", "4.3", "4.4") then ( -}}
-# https://github.com/tianon/docker-bash/pull/45
-	export CFLAGS='-Wno-error=implicit-int -Wno-error=implicit-function-declaration'; \
+{{ if env.version | IN("3.0", "3.1", "3.2", "4.0", "4.1", "4.2", "4.3", "4.4", "5.0", "5.1", "5.2") then ( -}}
+# GCC 15+ defaults to C23, which breaks pre-5.3 Bash (K&R-style "()" declarations, implicit int, etc.), including the build-host tools ("mkbuiltins", "bashversion", etc.) and "configure" probes
+# using "CC" instead of "CFLAGS" ensures this applies to everything (since the build-host tools use "CFLAGS_FOR_BUILD" instead of "CFLAGS")
+	export CC='gcc -std=gnu89'; \
 {{ ) else "" end -}}
 	./configure \
 		--build="$gnuArch" \

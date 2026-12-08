@@ -13,8 +13,6 @@ ENV _BASH_COMMIT edeabcfb383d53ed90807ac2ce84d66f42721d31
 ENV _BASH_VERSION devel-20261117
 # prefixed with "_" since "$BASH..." have meaning in Bash parlance
 
-COPY alpine-strcpy.patch /usr/local/src/tianon-bash-patches/
-
 RUN set -eux; \
 	\
 	apk add --no-cache --virtual .build-deps \
@@ -54,14 +52,6 @@ RUN set -eux; \
 		rmdir bash-patches; \
 		apk del --no-network .patch-deps; \
 	fi; \
-	\
-	for p in /usr/local/src/tianon-bash-patches/*; do \
-		patch \
-			--directory=/usr/local/src/bash \
-			--input="$p" \
-			--strip=1 \
-		; \
-	done; \
 	\
 	cd /usr/local/src/bash; \
 	gnuArch="$(dpkg-architecture --query DEB_BUILD_GNU_TYPE)"; \
